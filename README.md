@@ -20,6 +20,7 @@ The brief: 68% of beta customers stop using an AI tool by Week 3. One confident 
 | C. PRD and strategy | [03_prd_and_strategy.md](03_prd_and_strategy.md) |
 | D. Live prototype | [Open the app](https://antbox-secondlook-2uid59prz7fm7cce2yhwia.streamlit.app/) |
 | D. Prototype notes | [prototype/README.md](prototype/README.md) |
+| E. Metrics and ship-or-kill rule | [05_metrics_and_experiment.md](05_metrics_and_experiment.md) |
 
 Screenshots and the sample invoice are in [assets](assets).
 
