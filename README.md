@@ -25,6 +25,16 @@ The brief: 68% of beta customers stop using an AI tool by Week 3. One confident 
 
 Screenshots and the sample invoice are in [assets](assets).
 
+## Stretch work
+
+| Stretch item | Where |
+|---|---|
+| Third competitor: Perplexity | [02_competitive_teardown.md](02_competitive_teardown.md), beside ChatGPT and Gemini |
+| Two more failure cases: slow response and missing data | [03_prd_and_strategy.md, "Two more cases"](03_prd_and_strategy.md#two-more-cases) |
+| Full staged rollout, with hypotheses and sample sizes | [05_metrics_and_experiment.md, section 3](05_metrics_and_experiment.md#3-full-staged-rollout) |
+
+The usability test (04) was not attempted.
+
 ## Try the prototype
 
 | To see | Open |
