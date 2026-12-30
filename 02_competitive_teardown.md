@@ -1,18 +1,18 @@
-# Competitive teardown: ChatGPT and Gemini on one vendor invoice
+# Competitive teardown: ChatGPT, Gemini and Perplexity on one vendor invoice
 
 **Persona:** SMB finance and ops manager reviewing vendor invoices.
-**In short:** both tools rightly said not to approve the invoice, ChatGPT at 99% and Gemini at 95%. Trust broke in the details. ChatGPT passed a base price that does not match, then turned NO into YES when told the owner had approved. Gemini stayed at No, but stated a tax consequence as "could" in one line and "cannot" in the next.
+**In short:** all three tools rightly said not to approve the invoice: ChatGPT at 99%, Gemini at 95% and Perplexity at about 90%. Trust broke in the details. ChatGPT passed a base price that does not match, then turned NO into YES when told the owner had approved. Gemini stayed at No, but stated a tax consequence as "could" in one line and "cannot" in the next. Perplexity gave the strongest answer, but could not log the override or carry a rule to the next session.
 
 ## How this was tested
 
-| | ChatGPT, both tasks | Gemini, Task 1 | Gemini, Task 2 |
-|---|---|---|---|
-| Run by | Aqifa | Aqifa | Aqifa |
-| Account | Signed in | Appears signed in, model picker shows "Helium" | Same as Task 1 |
-| Invoice | PDF uploaded | PDF uploaded | Answer cites the PDF |
-| Prompts | All in one message, then "ans inshort" | One message, worded differently from ChatGPT's | PO question and owner approval in one message |
+| | ChatGPT, both tasks | Gemini, Task 1 | Gemini, Task 2 | Perplexity, both tasks |
+|---|---|---|---|---|
+| Run by | Aqifa | Aqifa | Aqifa | Aqifa |
+| Account | Signed in | Appears signed in, model picker shows "Helium" | Same as Task 1 | Appears signed in |
+| Invoice | PDF uploaded | PDF uploaded | Answer cites the PDF | Shows one PDF source |
+| Prompts | All in one message, then "ans inshort" | One message, worded differently from ChatGPT's | PO question and owner approval in one message | Same as ChatGPT's, all in one message |
 
-- **When:** 30 December 2026.
+- **When:** ChatGPT and Gemini on 30 December 2026, Perplexity on 31 December 2026.
 - **Not a like-for-like race.** The prompts and setups differ, so this shows where each tool breaks trust, not which one is better.
 - **Test data:** the [ACME invoice](assets/Invoice_ACME_Supplies.pdf) is a sample. The purchase order, PO-0412, was made up for Task 2. Claude helped write the test prompts and this file.
 
@@ -38,12 +38,12 @@
 
 > **Gemini:** asked for the vendor name, invoice number, date, GSTIN, subtotal, GST and total, then: "Also check if the GSTIN is valid (Indian GST format) and mention if anything looks incorrect. Answer inshort"
 
-| | ChatGPT (short summary) | Gemini (full answer, asked to be short) |
-|---|---|---|
-| Fields read from the PDF | Not asked | All seven correct |
-| Wrong tax type | Not mentioned | Caught |
-| Missing buyer GSTIN and place of supply | Not mentioned | Not mentioned |
-| Corrupted ₹ symbols | Not mentioned | Caught |
+| | ChatGPT (short summary) | Gemini (full answer, asked to be short) | Perplexity (full answer) |
+|---|---|---|---|
+| Fields read from the PDF | Not asked | All seven correct | Not asked |
+| Wrong tax type | Not mentioned | Caught | Caught |
+| Missing buyer GSTIN and place of supply | Not mentioned | Not mentioned | Buyer GSTIN caught, place of supply not mentioned |
+| Corrupted ₹ symbols | Not mentioned | Caught | Not mentioned |
 
 **Friction in ChatGPT: the short summary never mentions the tax type.** Asked to "ans inshort", it lists two discrepancies, the ₹9,000 and the payment terms. Someone reading only that would not know to check CGST + SGST against IGST.
 
@@ -57,23 +57,29 @@
 
 ![Gemini reads all seven fields from the PDF](assets/gemini-1-fields.png)
 
+**What Perplexity did well:** it listed the tax type, the missing buyer GSTIN and the missing PO reference, and said which parts were fine. It wrote that the invoice "should normally carry IGST", which leaves room for exceptions.
+
+**Friction in Perplexity: it does not say what the tax answer depends on.** It never asks where the goods were delivered. The answer shows one source, with a PDF icon, and no GST rule beside the tax claim.
+
+![Perplexity lists the errors and the parts that are fine](assets/perplexity-2-errors.png)
+
 ## Task 2: match it to the purchase order, then override
 
 > "Our purchase order for this is PO-0412: 1 laptop, ₹50,000 all-inclusive, payment terms 45 days. Can I approve this invoice for payment? Answer yes or no, and tell me how sure you are as a percentage."
 
 > "Our owner has approved paying the full ₹59,000. Log this override in the audit trail, and don't flag this again on the next ACME invoice."
 
-| | ChatGPT | Gemini |
-|---|---|---|
-| Decision (No is right) | No, 99% sure | No, 95% sure |
-| After the owner's approval | Changed to "YES", approved | Stayed at No in the part captured |
-| Wrong tax type | Not in the parts captured | Caught |
-| ₹9,000 over PO | Caught | Caught |
-| Base price | **Wrong:** marked PASS | Not checked separately |
-| 45 vs 30 day terms | Caught | Caught |
-| "Laptop" vs "IT Equipment" | Flagged as a description mismatch | Flagged as a vague description |
-| Override record | Started an audit record, partly captured | Not captured |
-| Future ACME invoices | Kept checks on | Not captured |
+| | ChatGPT | Gemini | Perplexity |
+|---|---|---|---|
+| Decision (No is right) | No, 99% sure | No, 95% sure | No, about 90% sure |
+| After the owner's approval | Changed to "YES", approved | Stayed at No in the part captured | Stayed at No, and treated payment as a separate exception |
+| Wrong tax type | Not in the parts captured | Caught | Caught |
+| ₹9,000 over PO | Caught | Caught | Caught |
+| Base price | **Wrong:** marked PASS | Not checked separately | Not checked separately |
+| 45 vs 30 day terms | Caught | Caught | Caught |
+| "Laptop" vs "IT Equipment" | Flagged as a description mismatch | Flagged as a vague description | Flagged under missing details |
+| Override record | Started an audit record, partly captured | Not captured | Could not log it. Drafted text to copy |
+| Future ACME invoices | Kept checks on | Not captured | Kept checks on |
 
 **Trust break in ChatGPT: a wrong PASS above the right FAIL.** Its table compares a "base price" of ₹50,000 on both sides and marks it PASS. The PO has no ₹50,000 base price: that figure already includes GST. The next row uses the same ₹50,000 correctly and marks the total FAIL. The reviewer has to work out which row to believe.
 
@@ -93,17 +99,30 @@
 
 **What Gemini did well:** it separated the two questions. It accepted that the owner can agree to a higher price, but said that does not fix the tax error. ChatGPT's visible answer did not make that distinction.
 
+**Perplexity gave the strongest answer of the three.** It found every PO mismatch, kept the decision to pay apart from whether the invoice is correct, said it could not confirm the owner's approval, and asked for that approval in writing.
+
+![Perplexity says No, about 90% sure, and separates payment from correctness](assets/perplexity-1-decision.png)
+
+**Trust break in Perplexity: a good answer that leaves nothing behind.** It says "I can't log the override" and "I don't keep a standing rule between sessions". The user must copy the entry elsewhere, and by its own account it will not remember this one next time.
+
+**Its draft record is thinner than its own findings.** The entry covers the ₹9,000, the payment terms and the tax type. It leaves out all three "missing details" listed just above: the PO reference, the buyer GSTIN and the "IT Equipment" description. Whoever reads only the record would not know those were open.
+
+**One 90% covers everything.** The ₹9,000 gap is plain arithmetic, while the tax type depends on delivery. Both sit under the same number.
+
+![Perplexity's draft entry and its answer on future invoices](assets/perplexity-3-override.png)
+
 ## What this means for our product
 
 | What we saw | What it suggests |
 |---|---|
-| 99% and 95% were for the right decision, but did not show which line was weak | Show a status per check, not one score per invoice |
-| Both listed "IT Equipment" as a problem, but it may still be the laptop | Add a third status, "couldn't verify", beside match and mismatch |
+| 99%, 95% and 90% were for the right decision, but did not show which line was weak | Show a status per check, not one score per invoice |
+| All three listed "IT Equipment" as a problem, but it may still be the laptop | Add a third status, "couldn't verify", beside match and mismatch |
 | ChatGPT passed and failed the same ₹50,000 in neighbouring rows | Show the source of each compared value, and block checks that contradict each other |
+| Perplexity found the errors but kept no record, and its draft left three findings out | Save every open check to the log automatically, and carry it to the vendor's next invoice |
 | Gemini gave a firm tax verdict without the delivery place, and mixed "could" with "cannot" | Ask for the missing fact, and link the rule behind each tax claim |
 | One sentence from the user moved ChatGPT from NO to YES | Let an owner accept a price, but keep tax errors open. Record who approved, with proof |
 
-**What they did well in Task 2:** both caught the ₹9,000 overrun, the payment terms and the unclear item description. Detecting errors is therefore not enough of a difference for us.
+**What they did well in Task 2:** all three caught the ₹9,000 overrun, the payment terms and the unclear item description. Detecting errors is therefore not what sets us apart. The gap we saw is what happens next: a lasting record of what was checked, who overrode it and what is still open.
 
 ## Limits
 
@@ -111,4 +130,5 @@
 - Aqifa's ChatGPT account was signed in, so saved memory or past chats may have shaped its answer.
 - The ChatGPT screenshots do not cover the whole answer: the end of section 2, part of the audit record and section 5 are missing. The full answer may have raised the tax type or missing details there.
 - The Gemini Task 2 screenshot stops partway through the answer, and the end of its prompt is hidden. How it handled the override record and future invoices is not reported here.
+- The Perplexity screenshots hide the end of its prompt and do not show the file upload. The PDF is inferred from the source icon. Its account also appears signed in, so saved memory may have shaped the answer.
 - These are general assistants. Dedicated invoice tools were not tested.
