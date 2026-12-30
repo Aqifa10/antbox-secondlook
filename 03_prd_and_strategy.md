@@ -121,7 +121,16 @@ The brief's support examples are translated to vendor invoices. **[Brackets]** m
 | **User overrides the AI.** The reviewer rejects a suggested hold | One question with quick reasons, no "are you sure?". It separates **"the AI is wrong"** from **"the AI is right, but we accept it"** | "You're approving ₹9,000 above the PO. What happened?"<br>**[The check is wrong] [We accept the difference] [Something else]**<br>After: "Logged. This applies to this invoice only. The GST type and missing details are still open." | The human decision stands. The next ACME invoice is checked as usual, so one exception can't become a rule | "Check is wrong" lowers that vendor and check in the trust record. "We accept it" doesn't, because the AI was right. Both are logged |
 | **High-stakes action that can't be undone.** Approving payment above the customer's limit (the brief uses $1,000; our sample limit is ₹1,00,000) | A separate confirmation screen with amount, payee and open issues. The reviewer **types the amount**, and a second named person confirms | "You're approving ₹1,18,000 to ACME Supplies. 1 issue is still open: GST type. Once the bank sends this, SecondLook can't reverse it. Type the amount to continue."<br>**[Send to Priya for second approval] [Hold]** | With no reply it stays **Not approved**, and time never approves it. If the firm has one approver, they confirm again the next working day. Approval can be withdrawn until export | Time spent on the screen, amount typed wrongly, issues open at approval, second approver's changes, and any payment later found wrong |
 
-**The rule behind all four:** when the AI is unsure, the invoice waits for a person. Silence, a missing value or a timeout never counts as a yes.
+### Two more cases
+
+| Situation | UX pattern | Exact microcopy | Fallback | Feedback signal |
+|---|---|---|---|---|
+| **Slow response.** Reading takes longer than 8 seconds | Each check appears as soon as it is ready, so the reviewer can start. Unfinished checks say **Waiting**, never Match. Approve stays off until every check finishes or is stopped | "Still reading the tax lines. 5 of 7 checks are ready, so you can start on those. Arithmetic and GST type are waiting."<br>**[Keep going] [Stop and type them in]** | After 60 seconds it stops by itself, and unfinished checks become Couldn't verify. The reviewer types the values or tries once more. Finished checks are kept | Seconds to the first and last check, which field was slow, file size and pages, and whether the reviewer waited, typed or left |
+| **Missing data.** The invoice is readable, but there is no PO | The 4 checks that don't need a PO run as usual. The other 3 show **what is missing**, not an error. A past invoice is never used as the agreed price | "I don't have a PO for this invoice, so I can't check the amount, payment terms or item. The other 4 checks are done."<br>**[Add the PO] [Type what was agreed] [Hold]** | The 3 checks stay at Couldn't verify. The reviewer can still approve with a name and reason, and the log says "No PO to compare with" | Which document was missing, for which vendor, and whether it was added later. If this is common, the plan for firms without POs in section 5 moves up |
+
+These two are designed here but not built in the prototype. The 8 seconds comes from the brief. The 60 seconds is our starting guess.
+
+**The rule behind all six:** when the AI is unsure, the invoice waits for a person. Silence, a missing value or a timeout never counts as a yes.
 
 ## 5. Open risks
 
