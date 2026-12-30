@@ -84,6 +84,8 @@ It approves but never pays. 1 in 5 approvals is still checked by a person before
 
 **Our beta is too small for stage 3.** If a customer has 8 invoices every 28 days and 3 in 10 qualify, reaching 600 in 90 days takes about 78 customers. With 20 customers it would take almost a year. So the honest plan is to stop at Assisted Review until we have grown.
 
+**Our interviews also point against it.** One of the [three people we interviewed](01_user_research.md) checks everything involving money by hand. If customers want money checks kept open, no invoice would qualify, and stage 3 should not be built.
+
 ## 4. What this can't tell us
 
 - **The rule is strict on purpose.** Even if the true error rate is 0.3%, we would fail about 3 times in 10. I would rather delay a good version than ship one that breaks trust.
