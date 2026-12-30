@@ -10,12 +10,15 @@ The brief: 68% of beta customers stop using an AI tool by Week 3. One confident 
 - **Trust is earned per vendor and per check.** One mistake sends that check back to full review, not the whole tool.
 - **People decide, and the log remembers.** Accepting a higher price never hides a tax problem.
 
+**[Open the live prototype](https://antbox-secondlook-2uid59prz7fm7cce2yhwia.streamlit.app/)**
+
 ## Read the work
 
 | Part | File |
 |---|---|
 | B. Competitive teardown | [02_competitive_teardown.md](02_competitive_teardown.md) |
 | C. PRD and strategy | [03_prd_and_strategy.md](03_prd_and_strategy.md) |
+| D. Live prototype | [Open the app](https://antbox-secondlook-2uid59prz7fm7cce2yhwia.streamlit.app/) |
 | D. Prototype notes | [prototype/README.md](prototype/README.md) |
 
 Screenshots and the sample invoice are in [assets](assets).
