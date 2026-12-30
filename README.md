@@ -16,6 +16,7 @@ The brief: 68% of beta customers stop using an AI tool by Week 3. One confident 
 
 | Part | File |
 |---|---|
+| A. User research | [01_user_research.md](01_user_research.md) |
 | B. Competitive teardown | [02_competitive_teardown.md](02_competitive_teardown.md) |
 | C. PRD and strategy | [03_prd_and_strategy.md](03_prd_and_strategy.md) |
 | D. Live prototype | [Open the app](https://antbox-secondlook-2uid59prz7fm7cce2yhwia.streamlit.app/) |
