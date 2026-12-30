@@ -44,6 +44,6 @@ streamlit run streamlit_app.py
 
 ## What is real and what is sample data
 
-- The ChatGPT and Gemini tests are real runs with real screenshots. The invoice and purchase order used in them are samples.
+- The ChatGPT, Gemini and Perplexity tests are real runs with real screenshots. The invoice and purchase order used in them are samples.
 - The prototype uses sample data. No AI model runs, and nothing is sent or paid.
 - Claude helped write the test prompts, draft the documents and write the prototype code.
