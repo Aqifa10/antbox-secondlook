@@ -134,13 +134,14 @@ These two are designed here but not built in the prototype. The 8 seconds comes 
 
 ## 5. Open risks
 
-The first three are assumptions that user interviews have not yet confirmed.
+The [three interviews in Part A](01_user_research.md) bear on some of these. None of the three people checks vendor invoices against an order, so these are leads, not answers.
 
 | Risk | What we would change |
 |---|---|
-| After one mistake, people may stop trusting the whole tool, not just one check | Replace the trust record with a stronger recovery flow after the first mistake |
-| Some firms may have no written PO or agreed price | Compare with the vendor's past invoices instead |
-| Chasing approvals may be a bigger pain than checking | Move second approval ahead of the trust record |
+| After one mistake, people may stop trusting the whole tool, not just one check. In the interviews, both people who use AI kept using it after mistakes, but only on lower-stakes work or with their own checks on top | Replace the trust record with a stronger recovery flow after the first mistake |
+| Some firms may have no written PO or agreed price. The interviews didn't cover this | Compare with the vendor's past invoices instead |
+| Chasing approvals may be a bigger pain than checking. One of the three said missed deadlines delay their approvals, and that coordination is the worst part | Move second approval ahead of the trust record |
 | Too many "Couldn't verify" results could feel like extra work. Our starting limit is 2 per invoice on average in the first 2 weeks | Fix the check causing most of them, and reuse facts the vendor has already given |
+| People may still open every check that involves money, so Spot-check saves less time than we expect. One of the three checks anything involving money by hand | Keep money checks open and measure the time saved on the others |
 | Reviewers may confirm without reading | Watch for confirmations too fast to be real, and use known errors in practice invoices only |
 | A GST rule may be outdated or too simple | Link the rule beside each result, and have an accountant review the rules before beta |
