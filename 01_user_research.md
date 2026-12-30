@@ -96,12 +96,12 @@ P3 answered "N/A" on who is blamed for a mistake and how they show their reasons
 
 ## 4. Assumptions invalidated
 
-**[PENDING: two things Aqifa believed before the interviews]**
+These are two things the project assumed before the interviews, with where each was written down.
 
-| What I believed before | What I heard | How it changed my direction |
+| What the project assumed | What I heard | How it changed the direction |
 |---|---|---|
-| [PENDING] | [PENDING] | [PENDING] |
-| [PENDING] | [PENDING] | [PENDING] |
+| **One AI mistake makes people give up on the tool.** The brief says so: "One confident AI mistake", and "the team gives up on automation" | P1 and P2 both kept using AI after mistakes. P1 corrects it with one prompt. P2 improves the system around it and keeps human review | The PRD's first risk now records this. Containing a mistake to one check stays in the sprint. A bigger recovery flow stays out unless people do give up on the whole tool |
+| **People will let trusted checks be folded away, even for money.** The first PRD let any check reach Spot-check | P2 checks anything involving money by hand, even though they trust AI with formatting and summaries | Added to the PRD as a new risk. The planned change is to keep money checks open and measure the time saved on the others. It is not in the prototype yet |
 
 ## 5. What this research can't tell us
 
