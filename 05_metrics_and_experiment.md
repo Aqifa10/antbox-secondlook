@@ -52,10 +52,43 @@ After a kill, we get one fix and one fresh 28-day run with new invoices. If that
 
 **Stopping an easy cheat:** SecondLook could avoid mistakes by answering "Couldn't verify" to everything. So the run only counts if that result averages 2 or fewer per invoice, the same limit as in the PRD.
 
-## 3. What this can't tell us
+## 3. Full staged rollout
+
+Each stage lets the AI do a little more, and each has to be earned with different evidence.
+
+| | 1. Shadow Mode | 2. Assisted Review | 3. Selective Auto-Approve |
+|---|---|---|---|
+| **Who decides** | The person, without seeing the AI's results | The person, with the check sheet | The AI, for a narrow set of invoices. People decide the rest |
+| **Hypothesis** | When SecondLook says Match, it is wrong 1% of the time or less | A result for each check, and trust that recovers check by check, lifts Week 3 use from 32% to 50% | On invoices where every check has earned trust, a wrong approval happens less than 0.5% of the time |
+| **What we count** | Wrong Match results | Customers still active in days 15 to 21 | Invoices the AI would have approved wrongly |
+| **Sample** | 630 Match results | 60 new customers | 600 qualifying invoices, with people still deciding |
+| **Move on if** | 2 or fewer are wrong | 26 or more are still active, and silent errors stay at 1% or less | None are wrong |
+| **Window** | 28 days | 21 days for each customer | Up to 90 days |
+| **If not** | The kill rule in section 2 | Stay here and interview the customers who left | Auto-approve stays off |
+
+### Why these sample sizes
+
+- **Shadow Mode, 630 results:** explained in section 2.
+- **Assisted Review, 60 customers:** if nothing improved and the true rate were still 32%, 26 or more of 60 would stay only about 4% of the time. If the true rate is 50%, we would see 26 or more about 88% of the time.
+- **Selective Auto-Approve, 600 invoices:** with none wrong in 600, we can be about 95% confident that the true rate is below 0.5%. One wrong is enough to fail, because here nobody looks before the approval.
+
+### What Selective Auto-Approve would allow
+
+The PRD cuts auto-approve from this sprint. This is the evidence that would bring it back. An invoice qualifies only if:
+
+- all seven checks are a Match, and each one is at Spot-check for that vendor
+- the total is under ₹10,000 (a starting limit, not a researched one)
+- the customer has switched it on, and can switch it off at any time
+
+It approves but never pays. 1 in 5 approvals is still checked by a person before export. One wrong approval switches it off for that vendor. Two in 28 days, across all customers, switch it off for everyone.
+
+**Our beta is too small for stage 3.** If a customer has 8 invoices every 28 days and 3 in 10 qualify, reaching 600 in 90 days takes about 78 customers. With 20 customers it would take almost a year. So the honest plan is to stop at Assisted Review until we have grown.
+
+## 4. What this can't tell us
 
 - **The rule is strict on purpose.** Even if the true error rate is 0.3%, we would fail about 3 times in 10. I would rather delay a good version than ship one that breaks trust.
 - **630 results are not fully independent.** One misread invoice can cause several wrong results, so the real confidence is somewhat lower than 95%.
+- **Assisted Review is compared with the earlier 32%, not with a group running at the same time.** A better set of customers could also lift the number. With enough customers, we would split them at random.
 - **Shadow Mode tests accuracy, not trust.** Whether people stay is only answered in Assisted Review, by the Week 3 numbers.
 - **Invoices often bunch up at month end,** which can move the North Star. We check the count of invoices received before blaming the product.
 - **Some mistakes surface after 14 days.** They are added to the silent error rate when found, and the earlier North Star is corrected.
