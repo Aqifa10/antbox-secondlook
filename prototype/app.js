@@ -50,7 +50,7 @@ function status(L) {
   if (s === 'approved') return n ? `Approved with ${issues(n)}` : 'Approved';
   if (s === 'waiting') return `Not approved. Waiting for ${SECOND}`;
   if (s === 'held') return 'On hold'; if (s === 'rejected') return 'Rejected';
-  return n ? `${n} need${n === 1 ? 's' : ''} you` : 'All 7 match';
+  return n ? `${n} check${n === 1 ? ' needs' : 's need'} you` : 'All 7 match';
 }
 const tag = x => `<span class="tag ${x.tag === M ? 'm' : x.tag === X ? 'x' : x.tag === Q ? 'q' : 'o'}">${h(x.tag)}</span>`;
 
@@ -108,6 +108,18 @@ function paper(id, lit) {
 }
 const poPaper = p => `<div class="paper po"><b>Purchase order ${h(p.no)}</b>, ${day(p.date)}<dl><dt>Item</dt><dd data-r="po-item">${h(p.item || 'Not given')} × ${h(p.qty)}</dd><dt>Agreed price</dt><dd data-r="po-amount">${p.amount == null ? 'Not given' : rs(p.amount) + (p.incl ? ' including GST' : ' before GST')}</dd><dt>Payment terms</dt><dd data-r="po-terms">${p.terms == null ? 'Not given' : p.terms + ' days'}</dd></dl></div>`;
 
+// Problems first. The order is kept while someone works, so checks don't move under their cursor.
+function order(L) {
+  const { st, r, po } = L, key = JSON.stringify([st.typed, st.ver, po]);
+  if (st.order?.key !== key) st.order = { key, list: [X, Q, M].flatMap(k => KEYS.filter(c => r[c].res === k)) };
+  return st.order.list;
+}
+function summary(L) {
+  const of = k => L.open.filter(c => L.r[c].res === k).map(lower), x = of(X), q = of(Q);
+  const say = [x.length && `<b>Problems found: ${join(x)}.</b>`, q.length && `Couldn't verify: ${join(q)}.`].filter(Boolean).join(' ') || '<b>Nothing is open.</b>';
+  return `<section class="sumup"><div><p>${say}</p><p class="small">Trust counts correct results in a row for this vendor. At 5, matches for that check are folded away.</p></div><button data-a="decision">Go to your decision</button></section>`;
+}
+
 /* ---------- views ---------- */
 function vStart() {
   t0 = t0 || Date.now();
@@ -161,12 +173,12 @@ function side(s) {
 }
 function card(L, c) {
   const x = L.r[c], tr = trustOf(S.events, L.inv.vendor, c);
-  return `<article class="check" id="c-${c}" tabindex="-1"><div class="t"><h3>${CHECKS[c]}</h3>${tag(x)}<a class="st small" href="#trust">${x.spotted ? 'Opened for a spot check' : `${tr.name} ${tr.spot ? '' : dots(tr.streak)}`}</a></div>
+  return `<article class="check" id="c-${c}" tabindex="-1"><div class="t"><h3>${CHECKS[c]}</h3>${tag(x)}<a class="st small" href="#trust">${x.spotted ? 'Opened for a spot check' : tr.spot ? 'Trust: Spot-check' : `Trust: ${tr.streak} of 5 ${dots(tr.streak)}`}</a></div>
   <p>${h(x.say)}${x.rule ? ` <a href="${RULE}" target="_blank" rel="noopener">IGST Act, sections 7, 8 and 10</a>` : ''}</p>${x.a || x.b ? `<div class="cmp">${x.a ? side(x.a) : side()}${side(x.b)}</div>` : '<div style="height:8px"></div>'}${acts(L, c)}</article>`;
 }
 function vSheet(id) {
   const L = look(id), { inv, st, r, po } = L, i = INVOICES[id];
-  const folded = KEYS.filter(c => r[c].fold && !st.rev[c]), shown = KEYS.filter(c => !folded.includes(c));
+  const folded = KEYS.filter(c => r[c].fold && !st.rev[c]), shown = order(L).filter(c => !folded.includes(c));
   let alert = '';
   if (i.scan && !st.typed) alert = `<section class="alert"><p>I can't read the total or the GST lines on this scan. I've left them blank instead of guessing. The other 5 fields are ready to check.</p>
     <div class="crop scan" role="img" aria-label="Blurred crop of the GST and total lines"><div class="smudge"><span>CGST (9%)</span><span>${rs(i.scan.cgst)}</span></div><div class="smudge"><span>SGST (9%)</span><span>${rs(i.scan.sgst)}</span></div><div class="smudge"><b>Total</b><b>${rs(i.scan.total)}</b></div></div>
@@ -178,9 +190,9 @@ function vSheet(id) {
   let end;
   if (st.status === 'waiting') end = `<div class="verdict stack"><h2>Not approved. Waiting for ${SECOND}</h2><p>With no reply it stays this way. Time never approves an invoice.</p><div class="row"><button class="go" data-a="second">Open as ${SECOND}</button><button data-a="withdraw">Withdraw</button></div><p style="font-size:14px">In the demo you can play the second approver yourself.</p></div>`;
   else if (st.status === 'approved' || st.status === 'rejected') end = `<div class="verdict stack"><h2>${h(status(L))}</h2><p>${n && st.status === 'approved' ? 'Still open: ' + h(join(L.open.map(lower))) + '. ' : ''}${st.exported ? 'Exported, so the approval can no longer be withdrawn.' : 'This decision applies to this invoice only.'}</p><div class="row"><a class="btn go" href="#trust">See the trust record</a><a class="btn" href="#log">See the log</a>${st.exported ? '' : `<button data-a="withdraw">Withdraw ${st.status === 'approved' ? 'approval' : 'rejection'}</button>`}</div></div>`;
-  else end = `<div class="decide stack"><h2>${st.status === 'held' ? 'On hold. Ready to decide?' : 'Your decision'}</h2><p class="soft">${stop || (L.unseen.length ? `You haven't confirmed ${L.unseen.length} check${L.unseen.length > 1 ? 's' : ''}. You can still approve, but unconfirmed checks earn no trust.` : 'You have looked at every open check.')}</p><div class="row"><button class="go" data-a="approve" ${stop ? 'disabled' : ''}>${n ? `Approve with ${issues(n)}` : 'Approve'}</button>${st.status === 'held' ? '' : '<button data-a="hold">Hold</button>'}<button data-a="reject">Reject</button></div></div>`;
+  else end = `<div class="decide stack" id="decision" tabindex="-1"><h2>${st.status === 'held' ? 'On hold. Ready to decide?' : 'Your decision'}</h2><p class="soft">${stop || (L.unseen.length ? `You haven't confirmed ${L.unseen.length} check${L.unseen.length > 1 ? 's' : ''}. You can still approve, but unconfirmed checks earn no trust.` : 'You have looked at every open check.')}</p><div class="row"><button class="go" data-a="approve" ${stop ? 'disabled' : ''}>${n ? `Approve with ${issues(n)}` : 'Approve'}</button>${st.status === 'held' ? '' : '<button data-a="hold">Hold</button>'}<button data-a="reject">Reject</button></div></div>`;
   const quick = id === 'acme-1187' && S.firstMs ? `<p class="soft">First result in ${Math.max(1, Math.round(S.firstMs / 1000))} seconds, from opening the page.</p>` : '';
-  return `<div class="wrap"><div class="head"><div><a href="#invoices">All invoices</a><h1>${inv.vendor}, ${L.noTotal ? 'total unread' : rs(inv.total)}</h1><p class="soft">${inv.no}, due ${day(inv.due)}</p>${quick}</div><div class="sum">${h(status(L))}</div></div>${alert}
+  return `<div class="wrap"><div class="head"><div><a href="#invoices">All invoices</a><h1>${inv.vendor}, ${L.noTotal ? 'total unread' : rs(inv.total)}</h1><p class="soft">${inv.no}, due ${day(inv.due)}</p>${quick}</div><div class="sum">${h(status(L))}</div></div>${alert || (L.locked ? '' : summary(L))}
   <div class="sheet"><div>${shown.map(c => card(L, c)).join('')}${folded.length ? `<details class="check"><summary>${folded.length} match${folded.length > 1 ? 'es' : ''} folded away: ${h(join(folded.map(lower)))}</summary><p class="soft" style="margin:8px 0 12px">Five correct in a row for this vendor. One in five is still opened.</p>${folded.map(c => card(L, c)).join('')}</details>` : ''}${end}</div>
   <aside class="docs" aria-label="Source documents">${paper(id)}${(L.conflict ? i.pos : [po]).map(poPaper).join('')}</aside></div></div><button id="back" data-a="back">Back to the check</button>`;
 }
@@ -277,6 +289,7 @@ const act = {
     const hits = document.querySelectorAll(`.docs [data-r="${d.ref}"]`); hits.forEach(e => e.classList.add('lit')); el.classList.add('cur');
     hits[0]?.scrollIntoView({ block: innerWidth > 900 ? 'nearest' : 'center' }); const b = $('#back'); b.classList.add('on'); b.dataset.to = el.closest('.check').id; return 1;
   },
+  decision: () => { const e = $('#decision'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); return 1; },
   back: (id, d, el) => { const c = $('#' + d.to); c?.scrollIntoView(); c?.focus({ preventScroll: true }); el.classList.remove('on'); return 1; },
   type: id => { ask(`<h2>Type what the invoice says</h2><p class="soft">The checks run on these values, and the log shows that you typed them.</p><div class="two"><label for="t-cgst">CGST (₹)<input id="t-cgst" inputmode="decimal"></label><label for="t-sgst">SGST (₹)<input id="t-sgst" inputmode="decimal"></label><label for="t-igst">IGST (₹) <input id="t-igst" inputmode="decimal" placeholder="0"></label><label for="t-total">Total (₹)<input id="t-total" inputmode="decimal"></label></div>${foot('Run the checks')}`, () => {
     const n = k => { const s = val('t-' + k).replace(/[₹,\s]/g, ''); return s === '' ? null : Number(s); }, t = { cgst: n('cgst') ?? 0, sgst: n('sgst') ?? 0, igst: n('igst') ?? 0, total: n('total') };
