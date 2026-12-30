@@ -309,7 +309,7 @@ function render(moved) {
   app.innerHTML = INVOICES[r] ? vSheet(r) : { start: vStart, trust: vTrust, log: vLog, about: vAbout, invoices: vInvoices }[r]();
   document.querySelector('nav').hidden = !S.started;
   document.querySelectorAll('nav a').forEach(a => { const on = a.hash === '#' + (INVOICES[r] ? 'invoices' : r); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  if (moved === true) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
+  if (moved === true) { document.body.scrollTo(0, 0); app.focus({ preventScroll: true }); }
 }
 let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 5200); }
 
@@ -330,7 +330,7 @@ app.addEventListener('submit', e => {
   S.po['acme-1187'] = { ...seed, item: val('f-item'), qty: q ?? 1, amount: a, incl: !!val('f-incl'), terms: t }; S.name = val('f-name') || S.name;
   if (redo) { S.inv['acme-1187'] = { status: 'new', rev: {}, accepted: [] }; S.events = S.events.filter(x => x.inv !== 'INV-2026-1187'); }
   $('.ask').innerHTML = `<h1>Reading the invoice</h1><ul class="steps" role="status"><li class="on">Finding the values on the page</li><li>Comparing them with your order</li><li>Marking what needs you</li></ul><p class="small">Reading is simulated. The comparison is real.</p>`;
-  scrollTo(0, 0); const li = document.querySelectorAll('.steps li');
+  document.body.scrollTo(0, 0); const li = document.querySelectorAll('.steps li');
   setTimeout(() => li[1].classList.add('on'), 600); setTimeout(() => li[2].classList.add('on'), 1200);
   setTimeout(() => { S.started = true; if (!S.firstMs) S.firstMs = Date.now() - t0; const L = look('acme-1187'); log('acme-1187', 'Checked the invoice', `${7 - L.open.length} match, ${L.open.length} need a person.`, 'SecondLook'); save(); location.hash === '#acme-1187' ? render(true) : location.hash = 'acme-1187'; }, 1700);
 });
