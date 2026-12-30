@@ -3,6 +3,8 @@
 **Persona:** SMB finance and ops manager reviewing vendor invoices.
 **In short:** all three tools rightly said not to approve the invoice: ChatGPT at 99%, Gemini at 95% and Perplexity at about 90%. Trust broke in the details. ChatGPT passed a base price that does not match, then turned NO into YES when told the owner had approved. Gemini stayed at No, but stated a tax consequence as "could" in one line and "cannot" in the next. Perplexity gave the strongest answer, but could not log the override or carry a rule to the next session.
 
+**(Stretch)** Perplexity is the third competitor. ChatGPT and Gemini are the two the brief requires.
+
 ## How this was tested
 
 | | ChatGPT, both tasks | Gemini, Task 1 | Gemini, Task 2 | Perplexity, both tasks |

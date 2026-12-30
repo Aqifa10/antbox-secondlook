@@ -123,6 +123,8 @@ The brief's support examples are translated to vendor invoices. **[Brackets]** m
 
 ### Two more cases
 
+**(Stretch)** Slow response and missing data.
+
 | Situation | UX pattern | Exact microcopy | Fallback | Feedback signal |
 |---|---|---|---|---|
 | **Slow response.** Reading takes longer than 8 seconds | Each check appears as soon as it is ready, so the reviewer can start. Unfinished checks say **Waiting**, never Match. Approve stays off until every check finishes or is stopped | "Still reading the tax lines. 5 of 7 checks are ready, so you can start on those. Arithmetic and GST type are waiting."<br>**[Keep going] [Stop and type them in]** | After 60 seconds it stops by itself, and unfinished checks become Couldn't verify. The reviewer types the values or tries once more. Finished checks are kept | Seconds to the first and last check, which field was slow, file size and pages, and whether the reviewer waited, typed or left |

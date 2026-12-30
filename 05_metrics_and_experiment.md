@@ -54,6 +54,8 @@ After a kill, we get one fix and one fresh 28-day run with new invoices. If that
 
 ## 3. Full staged rollout
 
+**(Stretch)** All three stages, each with a hypothesis and a sample size.
+
 Each stage lets the AI do a little more, and each has to be earned with different evidence.
 
 | | 1. Shadow Mode | 2. Assisted Review | 3. Selective Auto-Approve |
