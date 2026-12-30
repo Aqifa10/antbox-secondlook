@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SecondLook invoice checker</title>
+<meta name="claude:search" content="Clickable prototype of an invoice checker for small finance teams. A person compares a sample vendor invoice with a purchase order, sees seven checks with their sources, overrides or corrects them, and watches a trust record and decision log update. White pages, ink blue header, yellow highlighter on sources.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2326339b'/%3E%3Cpath d='M7 10h18M7 16h18M7 22h10' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M20 22h6' stroke='%23ffe14a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#invoices">SecondLook</a>
+  <nav aria-label="Main">
+    <a href="#invoices">Invoices</a><a href="#trust">Trust record</a><a href="#log">Log</a><a href="#about">About</a>
+  </nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer><span>Prototype. Vendors, orders, people and AI readings are sample data. No money moves.</span><button class="link" data-a="reset">Reset the demo</button></footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+<script>
+// Inside Streamlit, tell the page around this one that the prototype has loaded.
+if (parent !== self) for (const m of [{ type: 'streamlit:componentReady', apiVersion: 1 }, { type: 'streamlit:setFrameHeight', height: 800 }]) parent.postMessage({ isStreamlitMessage: true, ...m }, '*');
+</script>
+</body>
+</html>
